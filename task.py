@@ -4,6 +4,7 @@ class Task:
         "analyzing",
         "planning",
         "solving",
+        "observing",
         "finished",
         "failed",
     )
@@ -12,7 +13,8 @@ class Task:
         "created": {"analyzing", "failed"},
         "analyzing": {"planning", "failed"},
         "planning": {"solving", "failed"},
-        "solving": {"finished", "failed"},
+        "solving": {"observing", "finished", "failed"},
+        "observing": {"planning", "solving", "finished", "failed"},
         "finished": set(),
         "failed": set(),
     }

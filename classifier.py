@@ -9,6 +9,7 @@ TASK_RULES = {
         ("xss", 3),
         ("cookie", 2),
         ("csrf", 2),
+        ("injection", 2),
         ("网页", 2),
         ("登录", 3),
         ("注入", 2),
@@ -32,6 +33,7 @@ TASK_RULES = {
         ("forensics", 3),
         ("stego", 2),
         ("binwalk", 2),
+        ("traffic", 2),
         ("文件", 2),
         ("流量", 3),
         ("隐写", 3),
@@ -55,15 +57,39 @@ def score_task_types(description):
 
 
 
-def classify_task(description):
-    scores, _ = score_task_types(description)
+def classify_task(description, ambiguity_gap=2):
+    scores, hits = score_task_types(description)
+    ranked = sorted(scores.items(), key=lambda item: item[1], reverse=True)
 
-    top_score = max(scores.values())
+    top_type, top_score = ranked[0]
+    second_score = ranked[1][1] if len(ranked) > 1 else 0
+    total_score = sum(scores.values())
+
     if top_score == 0:
-        return "Unknown"
+        return {
+            "type": "Unknown",
+            "confidence": 0.0,
+            "ambiguous": False,
+            "scores": scores,
+            "hits": {k: v for k, v in hits.items() if v},
+            "candidates": [],
+        }
 
-    winners = [name for name, score in scores.items() if score == top_score]
-    if len(winners) > 1:
-        return "Unknown"
+    confidence = round(top_score / total_score, 4) if total_score else 0.0
+    ambiguous = second_score > 0 and (top_score - second_score) <= ambiguity_gap
 
-    return winners[0]
+    tied_candidates = [name for name, score in ranked if score == top_score and score > 0]
+    if len(tied_candidates) > 1:
+        top_type = "Mixed"
+        ambiguous = True
+
+    candidates = [name for name, score in ranked if score > 0 and (top_score - score) <= ambiguity_gap]
+
+    return {
+        "type": top_type,
+        "confidence": confidence,
+        "ambiguous": ambiguous,
+        "scores": scores,
+        "hits": {k: v for k, v in hits.items() if v},
+        "candidates": candidates,
+    }

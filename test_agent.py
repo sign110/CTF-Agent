@@ -11,10 +11,13 @@ class TestAgent(unittest.TestCase):
 
         self.assertEqual(task.status, "finished")
         self.assertEqual(result["task_type"], "Web")
-        self.assertIn("analysis", result)
+        self.assertIn("classification", result)
+        self.assertIn("plan", result)
+        self.assertIn("observation", result)
         self.assertIn("状态切换: analyzing", task.history)
         self.assertIn("状态切换: planning", task.history)
         self.assertIn("状态切换: solving", task.history)
+        self.assertIn("状态切换: observing", task.history)
         self.assertIn("状态切换: finished", task.history)
 
 
