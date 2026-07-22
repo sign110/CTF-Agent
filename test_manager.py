@@ -1,9 +1,14 @@
+import unittest
+
 from tools.tool_manager import use_tool
 
 
-result = use_tool(
-    "web",
-    "https://example.com"
-)
+class TestToolManager(unittest.TestCase):
+    def test_unknown_tool(self):
+        result = use_tool("not_exists")
+        self.assertFalse(result["ok"])
+        self.assertIn("不存在该工具", result["error"])
 
-print(result[:200])
+
+if __name__ == "__main__":
+    unittest.main()

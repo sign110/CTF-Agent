@@ -1,27 +1,27 @@
-from task import Task
+import json
+
 from agent import Agent
+from task import Task
 
-title=input("请输入题目标题：")
 
-description = input("请输入你的问题：")
+def main():
+    title = input("请输入题目标题：")
+    description = input("请输入你的问题：")
 
-task=Task(
-    title,
-    description
-)
+    task = Task(title, description)
+    agent = Agent(task)
 
-agent=Agent(task)
+    result = agent.run()
 
-result=agent.run()
+    print("\n=====结果=====")
+    print(json.dumps(result, ensure_ascii=False, indent=2))
 
-print("\n=====结果=====")
+    print("\n=====任务状态=====")
+    print(task.status)
 
-print(result)
+    print("\n=====任务历史=====")
+    print(json.dumps(task.history, ensure_ascii=False, indent=2))
 
-print("\n=====任务状态=====")
 
-print(task.status)
-
-print("\n=====任务历史=====")
-
-print(task.history)
+if __name__ == "__main__":
+    main()
